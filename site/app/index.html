@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Offscreen</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../logo.svg" alt="Offscreen" class="logo" width="105" height="28">
+    <nav id="tabs" aria-label="Offscreen">
+      <a href="#projects" data-tab="projects">Projects</a>
+      <a href="#settings" data-tab="settings">Settings</a>
+    </nav>
+    <span class="mute top-note" id="left"></span>
+  </header>
+
+  <div id="demo-bar" class="demo-bar" hidden>This is a demo with a made-up script. Nothing is sent anywhere and exporting is off. <a href="https://github.com/amancollective/offscreen#install-it">Run your own Offscreen</a> to make real videos.</div>
+
+  <main>
+    <section id="signin" class="card narrow" hidden>
+      <h1>Sign in to Offscreen</h1>
+      <form id="signin-form" class="form">
+        <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+        <p class="error" id="signin-error" hidden></p>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="offline" class="card narrow" hidden>
+      <h1>Offscreen isn't running</h1>
+      <p class="quiet">This page needs the Offscreen server. Start it with <code>npm start</code>, or <a href="#demo">try the demo</a>.</p>
+    </section>
+
+    <section id="projects" class="tab" hidden>
+      <div class="layout">
+        <aside class="side">
+          <button id="new" class="btn primary" type="button">New video</button>
+          <ul id="project-list" class="project-list"></ul>
+        </aside>
+
+        <div>
+          <form id="new-form" class="card form" hidden>
+            <h1>A new video</h1>
+            <label>Title <input id="new-title" maxlength="100" placeholder="Why cities glow"></label>
+            <label>Script <span class="hint">Each line, or short paragraph, becomes a scene with its own footage.</span><textarea id="new-script" rows="10" placeholder="Every night, a city tells you where people live.&#10;Follow the lights and you'll find the roads."></textarea></label>
+            <fieldset class="seg" id="new-format"><legend>Shape</legend>
+              <label><input type="radio" name="newformat" value="landscape" checked> 16:9, for YouTube</label>
+              <label><input type="radio" name="newformat" value="portrait"> Vertical, for Shorts, Reels and TikTok</label>
+            </fieldset>
+            <p class="error" id="new-error" hidden></p>
+            <div class="row"><button class="btn primary" type="submit">Make the scenes</button><button class="btn" type="button" id="new-cancel">Cancel</button></div>
+          </form>
+
+          <div id="project" class="project" hidden>
+            <div class="split">
+              <div>
+                <h1 id="p-title"></h1>
+                <p class="mute" id="p-meta"></p>
+              </div>
+              <div class="row">
+                <button id="p-rename" class="btn small" type="button">Rename</button>
+                <button id="p-remove" class="btn small danger" type="button">Remove</button>
+              </div>
+            </div>
+            <p class="job" id="p-job" hidden></p>
+
+            <div class="card step">
+              <div class="split">
+                <h2><span class="num">1</span> Voice-over</h2>
+                <div class="row">
+                  <select id="p-voice" aria-label="Voice"></select>
+                  <select id="p-mood" aria-label="Voice style"></select>
+                  <button id="p-speak" class="btn primary" type="button">Make the voice-over</button>
+                </div>
+              </div>
+              <p class="quiet" id="voice-lead"></p>
+            </div>
+
+            <div class="card step">
+              <div class="split">
+                <h2><span class="num">2</span> Scenes</h2>
+                <div class="row">
+                  <button id="p-footage" class="btn primary" type="button">Find footage for every scene</button>
+                  <button id="p-edit-script" class="btn" type="button">Edit the script</button>
+                </div>
+              </div>
+              <p class="quiet" id="scenes-lead"></p>
+              <form id="script-form" class="form" hidden>
+                <textarea id="script" rows="8"></textarea>
+                <p class="mute">Scenes whose words don't change keep their voice-over and footage.</p>
+                <div class="row"><button class="btn primary" type="submit">Save the script</button><button class="btn" type="button" id="script-cancel">Cancel</button></div>
+              </form>
+              <ol id="scenes" class="scenes"></ol>
+            </div>
+
+            <div class="card step">
+              <h2><span class="num">3</span> Look and export</h2>
+              <div class="two">
+                <div class="form">
+                  <fieldset class="seg" id="p-style"><legend>Captions</legend></fieldset>
+                  <label class="inline">Caption colour <input id="p-accent" type="color"></label>
+                  <label>Your channel name <span class="hint">Shown in a corner of the video. Optional.</span><input id="p-handle" maxlength="40"></label>
+                  <div>
+                    <p class="label">Background music <span class="hint" id="music-name"></span></p>
+                    <div class="row">
+                      <label class="btn small file-btn">Add music<input id="music-file" type="file" accept="audio/*"></label>
+                      <button id="music-remove" class="btn small" type="button" hidden>Remove music</button>
+                      <label class="inline" id="music-volume-row" hidden>Volume <input id="music-volume" type="range" min="0" max="0.5" step="0.01"></label>
+                    </div>
+                    <p class="mute">Use music you have the rights to.</p>
+                  </div>
+                </div>
+                <div class="form">
+                  <div class="row">
+                    <button class="btn primary" type="button" data-export="landscape">Export 16:9</button>
+                    <button class="btn primary" type="button" data-export="portrait">Export vertical</button>
+                  </div>
+                  <div id="exports"></div>
+                  <a class="btn small" id="credits" href="#" download>Download the credits</a>
+                  <p class="mute">Paste the credits into your video's description. Pexels doesn't require credit, but appreciates it.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="empty" class="card empty" hidden>
+            <h2>Make your first video</h2>
+            <p class="quiet">Paste a script. Offscreen adds a voice-over, finds footage for each line and captions it. You change anything you don't like.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="tab" hidden>
+      <div class="intro">
+        <h1>Settings</h1>
+        <p class="quiet">Offscreen uses your own keys, so you pay OpenAI directly for the voice-over, and Pexels footage is free with a Pexels key. Your keys stay on your Offscreen server.</p>
+      </div>
+      <form id="settings-form" class="two">
+        <div class="card form">
+          <h2>Keys</h2>
+          <label><span>OpenAI key <span class="saved" id="openai-saved" hidden>saved</span></span><span class="hint">For the AI voice-over. Without one, record your own voice for each scene.</span><input id="openai-key" type="password" autocomplete="off"></label>
+          <label><span>Pexels key <span class="saved" id="pexels-saved" hidden>saved</span></span><span class="hint">Free from pexels.com/api. Without one, upload your own footage.</span><input id="pexels-key" type="password" autocomplete="off"></label>
+          <div class="row"><button class="btn small" type="button" id="openai-remove" hidden>Remove the OpenAI key</button><button class="btn small" type="button" id="pexels-remove" hidden>Remove the Pexels key</button></div>
+          <label>Voice model <span class="hint">gpt-4o-mini-tts follows the voice style; tts-1 and tts-1-hd don't.</span><input id="tts-model"></label>
+          <label>Voice-over characters a month <span class="hint">Offscreen stops here, so a mistake can't run up a bill.</span><input id="monthly-chars" type="number" min="0" step="1000"></label>
+          <p class="mute" id="chars-left"></p>
+        </div>
+        <div class="card form">
+          <h2>For new videos</h2>
+          <label>Voice <select id="def-voice"></select></label>
+          <label>Voice style <select id="def-mood"></select></label>
+          <fieldset class="seg" id="def-style"><legend>Captions</legend></fieldset>
+          <label class="inline">Caption colour <input id="def-accent" type="color"></label>
+          <label>Your channel name <input id="def-handle" maxlength="40"></label>
+          <p class="error" id="settings-error" hidden></p>
+          <div class="row"><button class="btn primary" type="submit">Save settings</button></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
